@@ -8,9 +8,6 @@ import com.github.tartaricacid.simplebedrockmodel.client.bedrock.pojo.*;
 import com.github.tartaricacid.simplebedrockmodel.client.compat.embeddium.EmbeddiumBedrockCubeBox;
 import com.github.tartaricacid.simplebedrockmodel.client.compat.embeddium.EmbeddiumBedrockCubePerFace;
 import com.github.tartaricacid.simplebedrockmodel.client.compat.embeddium.EmbeddiumCompat;
-import com.github.tartaricacid.simplebedrockmodel.client.compat.sodium.SodiumBedrockCubeBox;
-import com.github.tartaricacid.simplebedrockmodel.client.compat.sodium.SodiumBedrockCubePerFace;
-import com.github.tartaricacid.simplebedrockmodel.client.compat.sodium.SodiumCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
@@ -268,9 +265,9 @@ public abstract class AbstractBedrockModel extends Model implements BedrockModel
 
     protected BedrockCube createCubeBox(float texOffX, float texOffY, float x, float y, float z, float width, float height, float depth,
                                         float delta, boolean mirror, float texWidth, float texHeight) {
-        if (SodiumCompat.isSodiumInstalled()) {
-            return new SodiumBedrockCubeBox(texOffX, texOffY, x, y, z, width, height, depth, delta, mirror, texWidth, texHeight);
-        }
+//        if (SodiumCompat.isSodiumInstalled()) {
+//            return new SodiumBedrockCubeBox(texOffX, texOffY, x, y, z, width, height, depth, delta, mirror, texWidth, texHeight);
+//        }
         if (EmbeddiumCompat.isEmbeddiumInstalled()) {
             return new EmbeddiumBedrockCubeBox(texOffX, texOffY, x, y, z, width, height, depth, delta, mirror, texWidth, texHeight);
         }
@@ -279,9 +276,9 @@ public abstract class AbstractBedrockModel extends Model implements BedrockModel
 
     protected BedrockCube createCubePerFace(float x, float y, float z, float width, float height, float depth, float delta,
                                             float texWidth, float texHeight, FaceUVsItem faces) {
-        if (SodiumCompat.isSodiumInstalled()) {
-            return new SodiumBedrockCubePerFace(x, y, z, width, height, depth, delta, texWidth, texHeight, faces);
-        }
+//        if (SodiumCompat.isSodiumInstalled()) {
+//            return new SodiumBedrockCubePerFace(x, y, z, width, height, depth, delta, texWidth, texHeight, faces);
+//        }
         if (EmbeddiumCompat.isEmbeddiumInstalled()) {
             return new EmbeddiumBedrockCubePerFace(x, y, z, width, height, depth, delta, texWidth, texHeight, faces);
         }
