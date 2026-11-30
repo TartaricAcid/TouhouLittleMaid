@@ -85,7 +85,10 @@ public class TagItem extends ItemTagsProvider {
                 .add(InitItems.MAGIC_PROTECT_BAUBLE.asItem())
                 .add(InitItems.FALL_PROTECT_BAUBLE.asItem())
                 .add(InitItems.DROWN_PROTECT_BAUBLE.asItem())
-                .add(InitItems.NIMBLE_FABRIC.asItem());
+                .add(InitItems.NIMBLE_FABRIC.asItem())
+                .add(InitItems.EXTINGUISHER.asItem())
+                .add(InitItems.CAMERA.asItem())
+                .add(InitItems.CHISEL.asItem());
 
         this.tag(MAID_PLANTABLE_SEEDS)
                 .addTag(ItemTags.VILLAGER_PLANTABLE_SEEDS)
