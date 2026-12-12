@@ -3,6 +3,7 @@ package com.github.tartaricacid.touhoulittlemaid.inventory.chest;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.api.ILittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.api.bauble.IChestType;
+import com.github.tartaricacid.touhoulittlemaid.compat.expandedstorage.ExpandedChestType;
 import com.github.tartaricacid.touhoulittlemaid.compat.ironchest.IronChestType;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
@@ -22,6 +23,7 @@ public class ChestManager {
         manager.add(new BarrelChestType());
         manager.add(new SnackCabinetType());
         IronChestType.register(manager);
+        ExpandedChestType.register(manager);
         for (ILittleMaid littleMaid : TouhouLittleMaid.EXTENSIONS) {
             littleMaid.addChestType(manager);
         }
