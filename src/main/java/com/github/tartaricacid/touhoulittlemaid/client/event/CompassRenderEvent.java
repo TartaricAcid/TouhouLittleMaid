@@ -2,9 +2,9 @@ package com.github.tartaricacid.touhoulittlemaid.client.event;
 
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
-import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemKappaCompass;
+import com.github.tartaricacid.touhoulittlemaid.network.message.SyncMaidRangeMessage;
 import com.github.tartaricacid.touhoulittlemaid.util.RenderHelper;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -45,13 +45,14 @@ public class CompassRenderEvent {
             if (dimension != null && !mc.player.level.dimension().location().equals(dimension)) {
                 return;
             }
+            SyncMaidRangeMessage ranges = MaidAreaRenderEvent.getRanges();
             BlockPos workPos = ItemKappaCompass.getPoint(Activity.WORK, stack);
             Vec3 camera = event.getCamera().getPosition().reverse();
             event.getPoseStack().pushPose();
             event.getPoseStack().translate(0, 1, 0);
             if (workPos != null) {
                 Vec3 centerPos = camera.add(workPos.getX() + 0.5, workPos.getY() + 0.5, workPos.getZ() + 0.5);
-                double radius = MaidConfig.MAID_WORK_RANGE.get() + 0.1;
+                double radius = ranges.work() + 0.1;
                 VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
                 RenderHelper.renderCylinder(event.getPoseStack(), buffer, centerPos, radius, 16, 1.0F, 0, 0);
                 Vec3 textPos = new Vec3(workPos.getX() + 0.5, workPos.getY() + 2, workPos.getZ() + 0.5);
@@ -63,7 +64,7 @@ public class CompassRenderEvent {
             BlockPos idlePos = ItemKappaCompass.getPoint(Activity.IDLE, stack);
             if (idlePos != null) {
                 Vec3 centerPos = camera.add(idlePos.getX() + 0.5, idlePos.getY() + 0.5, idlePos.getZ() + 0.5);
-                double radius = MaidConfig.MAID_IDLE_RANGE.get();
+                double radius = ranges.idle();
                 VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
                 RenderHelper.renderCylinder(event.getPoseStack(), buffer, centerPos, radius, 16, 0, 1.0F, 0);
                 Vec3 textPos = new Vec3(idlePos.getX() + 0.5, idlePos.getY() + 2, idlePos.getZ() + 0.5);
@@ -81,7 +82,7 @@ public class CompassRenderEvent {
             BlockPos resetPos = ItemKappaCompass.getPoint(Activity.REST, stack);
             if (resetPos != null) {
                 Vec3 centerPos = camera.add(resetPos.getX() + 0.5, resetPos.getY() + 0.5, resetPos.getZ() + 0.5);
-                double radius = MaidConfig.MAID_SLEEP_RANGE.get() - 0.1;
+                double radius = ranges.sleep() - 0.1;
                 VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
                 RenderHelper.renderCylinder(event.getPoseStack(), buffer, centerPos, radius, 16, 0, 0, 1.0F);
                 Vec3 textPos = new Vec3(resetPos.getX() + 0.5, resetPos.getY() + 2, resetPos.getZ() + 0.5);
