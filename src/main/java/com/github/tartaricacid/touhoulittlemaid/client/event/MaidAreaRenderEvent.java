@@ -1,9 +1,9 @@
 package com.github.tartaricacid.touhoulittlemaid.client.event;
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
-import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.SchedulePos;
+import com.github.tartaricacid.touhoulittlemaid.network.message.SyncMaidRangeMessage;
 import com.github.tartaricacid.touhoulittlemaid.util.RenderHelper;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -21,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -32,6 +33,23 @@ import java.util.concurrent.TimeUnit;
 @Mod.EventBusSubscriber(modid = TouhouLittleMaid.MOD_ID, value = Dist.CLIENT)
 public class MaidAreaRenderEvent {
     private static final Cache<Integer, SchedulePos> CACHE = CacheBuilder.newBuilder().expireAfterWrite(30, TimeUnit.SECONDS).build();
+
+    @Nullable
+    private static SyncMaidRangeMessage serverRanges;
+
+    public static void setRanges(SyncMaidRangeMessage ranges) {
+        serverRanges = ranges;
+    }
+
+    static SyncMaidRangeMessage getRanges() {
+        return serverRanges != null ? serverRanges : SyncMaidRangeMessage.fromConfig();
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        serverRanges = null;
+        CACHE.invalidateAll();
+    }
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
@@ -63,6 +81,7 @@ public class MaidAreaRenderEvent {
         poseStack.pushPose();
         poseStack.translate(0, 1, 0);
 
+        SyncMaidRangeMessage ranges = getRanges();
         BlockPos restrictCenter = maid.getRestrictCenter();
         Vec3 restrictPos = camera.add(restrictCenter.getX() + 0.5, restrictCenter.getY() + 0.5, restrictCenter.getZ() + 0.5);
         if (!maid.isHomeModeEnable()) {
@@ -75,7 +94,7 @@ public class MaidAreaRenderEvent {
 
         if (workPos != null) {
             Vec3 centerPos = camera.add(workPos.getX() + 0.5, workPos.getY() + 0.5, workPos.getZ() + 0.5);
-            double radius = MaidConfig.MAID_WORK_RANGE.get() + 0.1;
+            double radius = ranges.work() + 0.1;
             VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
             RenderHelper.renderCylinder(poseStack, buffer, centerPos, radius, 16, 1.0F, 0, 0);
 
@@ -87,7 +106,7 @@ public class MaidAreaRenderEvent {
 
         if (idlePos != null) {
             Vec3 centerPos = camera.add(idlePos.getX() + 0.5, idlePos.getY() + 0.5, idlePos.getZ() + 0.5);
-            double radius = MaidConfig.MAID_IDLE_RANGE.get();
+            double radius = ranges.idle();
             VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
             RenderHelper.renderCylinder(poseStack, buffer, centerPos, radius, 16, 0, 1.0F, 0);
             Vec3 textPos = new Vec3(idlePos.getX() + 0.5, idlePos.getY() + 2, idlePos.getZ() + 0.5);
@@ -104,7 +123,7 @@ public class MaidAreaRenderEvent {
 
         if (resetPos != null) {
             Vec3 centerPos = camera.add(resetPos.getX() + 0.5, resetPos.getY() + 0.5, resetPos.getZ() + 0.5);
-            double radius = MaidConfig.MAID_SLEEP_RANGE.get() - 0.1;
+            double radius = ranges.sleep() - 0.1;
             VertexConsumer buffer = mc.renderBuffers().bufferSource().getBuffer(RenderType.LINES);
             RenderHelper.renderCylinder(poseStack, buffer, centerPos, radius, 16, 0, 0, 1.0F);
             Vec3 textPos = new Vec3(resetPos.getX() + 0.5, resetPos.getY() + 2, resetPos.getZ() + 0.5);
